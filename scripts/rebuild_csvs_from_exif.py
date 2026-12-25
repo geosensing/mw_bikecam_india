@@ -30,6 +30,8 @@ from typing import Dict, List, Optional
 import pandas as pd
 from tqdm import tqdm
 
+from gopro_gps import parse_gps_timeseries
+
 
 def exif_video_id(exif_file: Path) -> str:
     """``day_1_..._5856a1d1_exif.txt.gz`` -> ``day_1_..._5856a1d1``."""
@@ -84,19 +86,13 @@ def parse_video_metadata_from_exif(exif_content: str, exif_file: Path) -> Option
                     size *= 1024
                 metadata["file_size_bytes"] = int(size)
 
-        if "duration" in tag and ("quicktime" in tag or "composite" in tag):
+        if tag.split() in (["[quicktime]", "duration"], ["[composite]", "duration"]):
             try:
-                if ":" in value:
-                    parts = value.split(":")
-                    if len(parts) == 3:
-                        h, m, s = parts
-                        metadata["video_duration_sec"] = (
-                            int(h) * 3600 + int(m) * 60 + float(s)
-                        )
-                    elif len(parts) == 2:
-                        m, s = parts
-                        metadata["video_duration_sec"] = int(m) * 60 + float(s)
-            except (ValueError, IndexError):
+                duration = value.strip()
+                if duration.count(":") == 1:
+                    duration = "0:" + duration
+                metadata["video_duration_sec"] = pd.Timedelta(duration).total_seconds()
+            except ValueError:
                 pass
 
         elif "frame rate" in tag or "video frame rate" in tag:
@@ -147,54 +143,6 @@ def parse_video_metadata_from_exif(exif_content: str, exif_file: Path) -> Option
         "recording_datetime": metadata.get("recording_datetime"),
         "exif_filename": exif_file.name,
     }
-
-
-def parse_gps_timeseries(exif_content: str, video_id: str) -> List[Dict]:
-    """Parse GPS data from EXIF content."""
-    gps_data = []
-
-    gps_pattern = (
-        r"\[GoPro\]\s+GPS Measure Mode\s+:\s+(.+?)\n"
-        r"\[GoPro\]\s+GPS Latitude\s+:\s+(.+?)\n"
-        r"\[GoPro\]\s+GPS Longitude\s+:\s+(.+?)\n"
-        r"\[GoPro\]\s+GPS Altitude\s+:\s+(.+?)\n"
-        r"\[GoPro\]\s+GPS Speed\s+:\s+(.+?)\n"
-        r"\[GoPro\]\s+GPS Speed 3D\s+:\s+(.+?)\n"
-        r"\[GoPro\]\s+GPS Date Time\s+:\s+(.+?)\n"
-        r"(?:\[GoPro\]\s+GPSDOP\s+:\s+(.+?)\n)?"
-    )
-
-    matches = re.findall(gps_pattern, exif_content)
-
-    for match in matches:
-        measure_mode, latitude, longitude, altitude, speed, speed_3d, date_time = match[:7]
-        gpsdop = match[7] if len(match) > 7 else None
-
-        latitude = latitude.strip()
-        longitude = longitude.strip()
-        altitude = altitude.strip()
-        speed = speed.strip()
-        speed_3d = speed_3d.strip()
-        date_time = date_time.strip()
-
-        if not latitude or not longitude or latitude == "-" or longitude == "-":
-            continue
-
-        gps_point = {
-            "video_id": video_id,
-            "gps_datetime": date_time,
-            "gps_latitude": latitude,
-            "gps_longitude": longitude,
-            "gps_altitude": altitude,
-            "gps_speed": speed,
-            "gps_speed_3d": speed_3d,
-            "gps_measure_mode": measure_mode.strip(),
-            "gpsdop": gpsdop.strip() if gpsdop else None,
-        }
-
-        gps_data.append(gps_point)
-
-    return gps_data
 
 
 def build_frame_metadata(frames_dir: Path, exif_files: List[Path]) -> List[Dict]:

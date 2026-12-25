@@ -129,6 +129,24 @@ def load_gps_timeseries(exif_dir: Path) -> pd.DataFrame:
     combined["lon"] = combined["gps_longitude"].apply(dms_to_decimal)
     combined["alt"] = combined["gps_altitude"].apply(parse_altitude)
 
+    if "gps_measure_mode" in combined:
+        # Preserve no-fix timestamps so frame interpolation cannot bridge a known outage.
+        mode = combined["gps_measure_mode"]
+        valid = mode.isin(["2-Dimensional Measurement", "3-Dimensional Measurement"])
+        near_zero = (combined["lat"].abs() < 1e-3) & (combined["lon"].abs() < 1e-3)
+        combined["valid_fix"] = valid & ~near_zero & combined[["lat", "lon"]].notna().all(axis=1)
+        # A receiver can repeat wall-clock timestamps while reacquiring a lock.
+        combined["valid_fix"] = combined.groupby(
+            ["video_id", "gps_datetime"], dropna=False
+        )["valid_fix"].transform("all")
+        combined.loc[~combined["valid_fix"], ["lat", "lon"]] = float("nan")
+        has_altitude = combined["valid_fix"] & mode.eq("3-Dimensional Measurement")
+        combined.loc[~has_altitude, "alt"] = float("nan")
+        columns = ["video_id", "gps_datetime", "lat", "lon", "alt", "valid_fix"]
+        return combined[columns].dropna(subset=["gps_datetime"]).sort_values(
+            ["video_id", "gps_datetime"], kind="stable", ignore_index=True
+        )
+
     result = combined[["video_id", "gps_datetime", "lat", "lon", "alt"]].copy()
     result = result.dropna(subset=["gps_datetime", "lat", "lon"])
 

@@ -111,6 +111,13 @@ def interpolate_gps(frame_dt: pd.Timestamp, video_gps: pd.DataFrame) -> dict:
     before = video_gps[video_gps["gps_datetime"] <= frame_dt]
     after = video_gps[video_gps["gps_datetime"] >= frame_dt]
 
+    if "valid_fix" in video_gps:
+        # A known outage or an uncovered endpoint gives no position for this frame.
+        if before.empty or after.empty:
+            return result
+        if not before.iloc[-1]["valid_fix"] or not after.iloc[0]["valid_fix"]:
+            return result
+
     if before.empty and after.empty:
         return result
 

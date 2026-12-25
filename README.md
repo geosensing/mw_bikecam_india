@@ -148,6 +148,39 @@ make install
 
 `make install` installs the pinned analysis and development dependencies from `uv.lock`.
 
+### Sampling clips from Google Drive on macOS
+
+The collection script accepts a mounted folder. For a new batch, configure an rclone
+Drive remote with read-only access and write the selected paths, one per line relative
+to its root, to `selected.txt`. For example, the Vietnam remote on the collection Mac
+is rooted at the Vietnam folder. Start the mount in one terminal:
+
+```bash
+mkdir -p input
+rclone nfsmount streetscope-vietnam: input --files-from-raw selected.txt \
+  --read-only --vfs-cache-mode full --buffer-size 0 --vfs-read-ahead 0 \
+  --vfs-read-chunk-size 256Ki --vfs-read-chunk-size-limit 256Ki \
+  --max-transfer 128Mi --cutoff-mode hard --stats 10s --stats-log-level NOTICE
+```
+
+After the selected files appear under `input`, run the collector from the same
+working directory in another terminal. This pilot samples every 15 seconds from
+the start. Use a fresh output directory for each sampling interval. Keep the input
+path stable on retries because it contributes to the video ID.
+
+```bash
+uv run python scripts/00_process_videos.py --input input --output ride-pilot \
+  --every-seconds 15 --quality 95 --timeout 1200
+```
+
+The mount fetches byte ranges as ExifTool and FFmpeg seek. The 128 MiB transfer
+cap is for a small pilot. Check the transfer log, expected frame timestamps, and
+raw EXIF sample counts before accepting a run. Stop the mount with Ctrl-C.
+The GPS CSV retains the camera's fix mode for every reading. When building a new
+GPS index from that CSV, the pipeline accepts 2D and 3D fixes for position and
+requires a 3D fix for altitude. An explicit no-fix sample blocks interpolation
+through that time.
+
 ### Optional: OSM ground-truth road type
 
 `07_enrich_with_geo.py` can attach an OSM "ground truth" road type alongside the

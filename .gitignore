@@ -254,3 +254,6 @@ data/mumbai/validation_batch_input.jsonl
 /ms.mtc0
 /ms.out
 /ms.pdf
+
+# Private HCMC video inventory and location traces
+/data/hcmc/
