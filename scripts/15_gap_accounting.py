@@ -13,13 +13,10 @@ what is left over is what street imagery adds. Two factors, both from Goel (2023
 Table 1 for urban India:
 
     women are less likely to leave home at all     47.3% vs 86%
-    and, having left, make fewer trips             1.32 vs 2.93 trips per day
+    average fewer trips per respondent             1.32 vs 2.93 trips per day
 
-Applying each in turn to the residential ratio splits the gap three ways: women
-not out of the home, women out but making fewer trips, and a residual that no
-published mobility statistic accounts for. The residual is the quantity this
-instrument uniquely measures -- a time-use survey records who left the house, not
-who is standing on a road.
+The conditional trip ratio divides the overall trip ratio by the mobility
+ratio. The residual compares this national benchmark with local sightings.
 
 Outputs
     tabs/tableS6_gap_accounting.tex
@@ -217,9 +214,7 @@ def account(observed: float, residential: float) -> dict[str, float]:
             + [out_of_home - trip_scaled]   women out, but making fewer trips
             + [trip_scaled - observed]      unexplained by published mobility
 
-    The residual is what the imagery adds. It is not a claim about mechanism:
-    it is the part of the shortfall that survives everything a time-use survey
-    can see.
+    The residual depends on applying national urban rates to each city.
     """
     out_of_home = residential * out_of_home_factor()
     trip_scaled = residential * trip_factor()
@@ -400,20 +395,16 @@ def write_table(rows: list[dict], sensitivity: float) -> None:
         r"\citep{census2011c14city}.",
         r"\item The three shares decompose that shortfall. Women are less likely to leave home "
         rf"at all ({100 * MOBILITY_RATE['female']:.1f}\% against "
-        rf"{100 * MOBILITY_RATE['male']:.0f}\% of men) and, having left, make fewer trips "
-        rf"({TRIP_RATE['female']} against {TRIP_RATE['male']} per day; "
-        rf"{conditional_trip_factor():.2f} conditional on being mobile). Both rates are for "
+        rf"{100 * MOBILITY_RATE['male']:.0f}\% of men) and average fewer trips per respondent "
+        rf"({TRIP_RATE['female']} against {TRIP_RATE['male']} per day). Among those making "
+        rf"at least one trip, the female-to-male trip rate ratio is "
+        rf"{conditional_trip_factor():.2f}. Both rates are for "
         r"urban India from the 2019 Time Use Survey \citep{goel2023gendergap}. Scaling the "
         r"residential ratio by each factor in turn partitions the gap.",
-        r"\item The partition locates the gap; it does not explain it. The headline is "
-        r"reported unadjusted because women kept at home are the largest component of the "
-        r"absence, not a confound to remove.",
-        r"\item The residual is the part only street imagery can see: women who left home, "
-        r"made their trips, and are still not among pedestrian sightings. "
-        r"A time-use survey records who left the house, not who is standing on a road.",
-        r"\item The mobility rates are national urban averages applied to four specific cities. "
-        r"If women in these cities are more mobile than the urban average, the front-door and "
-        r"trip-count shares are overstated and the residual is a lower bound.",
+        r"\item The calculation applies national urban averages to each city. "
+        r"The residual compares the trip-scaled residential ratio with observed pedestrian "
+        r"sightings. It can reflect differences in local mobility, travel mode and the "
+        r"places and times covered by the camera.",
         rf"\item Scaling a residential ratio by $\pm$10\% moves the residual share by at most "
         rf"{100 * sensitivity:.0f} percentage points.",
         r"\end{tablenotes}",

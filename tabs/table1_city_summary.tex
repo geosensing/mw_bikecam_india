@@ -26,8 +26,8 @@ All modes: women, image-level mean (\%) & 14.5 [13.2, 15.7] & 12.9 [11.6, 14.3] 
 \begin{tablenotes}[flushleft]
 \item The first two share rows and the sex ratio describe pedestrians only, which is the primary estimand: the share of classified pedestrian sightings coded as women. The all-mode rows additionally include two-wheeler riders.
 \item 95\% confidence intervals use collection-day cluster-robust standard errors and quantify variability across observed fieldwork days; the route imagery is not a population sample.
-\item Collection days are the clustering unit, but they contributed very unequal numbers of frames, so the effective count is well below the raw count. The Kish effective number, $(\sum n_c)^2 / \sum n_c^2$, is the one that governs interval coverage. In Mumbai and Navi Mumbai it falls to about six and five, and intervals for those cities should be read as indicative.
-\item Person-weighted estimates weight each classified sighting equally; image-level means weight each frame equally.
+\item The Kish effective count, $(\sum n_c)^2 / \sum n_c^2$, measures imbalance in the number of frames with pedestrians ($n_c$) per collection day. Intervals use the observed cluster count and warrant caution with few clusters.
+\item Person-weighted estimates weight each classified sighting equally; image-level means weight frames with at least one sighting of the relevant mode equally.
 \item Sex ratio is women per 1,000 men. Gender inferred from visible appearance.
 \item ``10+'' is represented by its known minimum, 11; Table~\ref{tab:topcode} reports sensitivity.
 \end{tablenotes}

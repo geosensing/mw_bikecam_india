@@ -4,15 +4,15 @@ The Google Street View exercise closely reproduces the wearable-camera estimate 
 
 ## Comparison with the wearable-camera estimates
 
-The Street View estimate is 20.0% in Delhi, 20.5% in Mumbai, and 24.8% in Navi Mumbai. The corresponding wearable-camera estimates are 19.8%, 19.1%, and 18.1%. The difference is 0.2 percentage points in Delhi and 1.4 points in Mumbai. The 6.7-point difference in Navi Mumbai is much larger, and the two descriptive 95% confidence intervals do not overlap.
+The Street View estimate is 20.0% in Delhi, 20.5% in Mumbai, and 24.8% in Navi Mumbai. The corresponding wearable-camera estimates are 19.8%, 19.1%, and 18.0%. The difference is 0.2 percentage points in Delhi and 1.4 points in Mumbai. The 6.8-point difference in Navi Mumbai is much larger, and the two descriptive 95% confidence intervals do not overlap.
 
 | City | Street View women (%) | Wearable-camera women (%) | Difference, percentage points | 95% intervals overlap |
 |---|---:|---:|---:|:---:|
 | Delhi | 20.0 [17.1, 22.9] | 19.8 [17.3, 22.2] | +0.2 | Yes |
 | Mumbai | 20.5 [18.5, 22.5] | 19.1 [17.4, 20.8] | +1.4 | Yes |
-| Navi Mumbai | 24.8 [21.1, 28.4] | 18.1 [16.0, 20.2] | +6.7 | No |
+| Navi Mumbai | 24.8 [21.1, 28.4] | 18.0 [15.7, 20.4] | +6.8 | No |
 
-Table S1. Women's share among classified pedestrian sightings in two image sources. Street View intervals cluster annotated images by sampled location. Wearable-camera intervals cluster frames by collection day. The intervals describe variability within the observed image collections. Neither image collection is a probability sample of city residents, so interval overlap is not a population-level equivalence test. Source: `notebooks/outputs/v2/streetscope_comparison.csv` in the Street View repository.
+Table S1. Women's share among classified pedestrian sightings in two image sources. Street View intervals cluster annotated images by sampled location. Wearable-camera intervals cluster frames by collection day. The intervals describe variability within the observed image collections. Neither image collection is a probability sample of city residents, so interval overlap is not a population-level equivalence test. Differences use displayed percentages. Wearable-camera estimates come from Table 1 of this study. Street View source: `notebooks/outputs/v2/streetscope_comparison.csv` in the Street View repository.
 
 Agreement in Delhi and Mumbai is informative because the image sources differ sharply. Street View uses panoramas acquired by Google or public contributors at dates and times selected by those providers. The wearable-camera study uses images collected by the research team along planned routes during known fieldwork windows. Similar point estimates under those different processes make it less likely that the Delhi and Mumbai results are artifacts of one camera platform alone. They do not show that either source is unbiased.
 
@@ -42,7 +42,7 @@ Of the 4,500 queried locations, 3,551 had coverage. The city coverage rates were
 | Mumbai | 126,827 | 2,500 | 1,500 | 1,246 | 4,984 | 636 | 498 | 427 | 2,270 |
 | Navi Mumbai | 125,804 | 2,000 | 1,500 | 1,134 | 4,535 | 537 | 437 | 247 | 1,014 |
 
-Table S2. Street View sampling and annotation funnel. Coverage and annotation are separate selection stages. The analysis includes 1,942 annotated views from 1,435 locations. Source: `notebooks/outputs/v2/sampling_funnel.csv`.
+Table S2. Street View sampling and annotation funnel. Coverage and annotation are separate selection stages. The analysis includes 1,942 annotated views from 1,435 locations. Differences use displayed percentages. Wearable-camera estimates come from Table 1 of this study. Street View source: `notebooks/outputs/v2/sampling_funnel.csv`.
 
 ## Annotation and estimand
 
@@ -75,9 +75,9 @@ Street View capture dates were not randomized. Across all covered locations, pan
 | Navi Mumbai, 2024 | 190 | 374 | 26.2 |
 | Navi Mumbai, 2025 | 159 | 358 | 26.8 |
 
-Table S3. Street View pedestrian female share by panorama capture year. Cells with fewer than 20 pedestrian sightings are omitted. These are descriptive strata, not time trends, because the streets and panorama acquisition process differ across years. Source: `notebooks/outputs/v2/capture_year_estimates.csv`.
+Table S3. Street View pedestrian female share by panorama capture year. Cells with fewer than 20 pedestrian sightings are omitted. These are descriptive strata, not time trends, because the streets and panorama acquisition process differ across years. Differences use displayed percentages. Wearable-camera estimates come from Table 1 of this study. Street View source: `notebooks/outputs/v2/capture_year_estimates.csv`.
 
-The year pattern helps contextualize the comparison without resolving it. Mumbai's 2021 Street View estimate is 19.3%, almost identical to the 2025 wearable-camera estimate of 19.1%. Navi Mumbai's 2021 Street View estimate is 18.3%, close to the 2025 wearable-camera estimate of 18.1%, while the 2022, 2024, and 2025 Street View strata are about 26% to 27%. These differences cannot be interpreted as temporal change because year is confounded with the streets Google covered, the panorama selected near each query, and the subset completed by annotators.
+The year pattern helps contextualize the comparison without resolving it. Mumbai's 2021 Street View estimate is 19.3%, almost identical to the 2025 wearable-camera estimate of 19.1%. Navi Mumbai's 2021 Street View estimate is 18.3%, close to the 2025 wearable-camera estimate of 18.0%, while the 2022, 2024, and 2025 Street View strata are about 26% to 27%. These differences cannot be interpreted as temporal change because year is confounded with the streets Google covered, the panorama selected near each query, and the subset completed by annotators.
 
 The metadata provide capture year and usually month, but not time of day, day of week, weather, traffic conditions, or the operational reason a street was captured. Google and public contributors do not visit sampled points at random times. Pedestrian composition varies by commuting period, school schedules, market hours, season, heat, rainfall, and local events. The wearable-camera data have known collection dates and times. The Street View data do not permit matching those windows.
 

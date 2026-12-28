@@ -260,6 +260,7 @@ def make_results_macros(df: pd.DataFrame, cities: list[str]) -> None:
         values = summary[city]
         lines.extend(
             [
+                rf"\newcommand{{\{name}EffectiveDays}}{{{values['n_clusters_eff']:.1f}}}",
                 rf"\newcommand{{\{name}Images}}{{{int(values['n_images']):,}}}",
                 rf"\newcommand{{\{name}AllModeShare}}{{{100 * values['combined']:.1f}}}",
                 rf"\newcommand{{\{name}AllModeImageShare}}{{{100 * values['combined_img']:.1f}}}",
@@ -467,12 +468,10 @@ def make_table1_city_summary(df: pd.DataFrame, cities: list[str]) -> None:
         r"\item 95\% confidence intervals use collection-day cluster-robust standard errors"
         r" and quantify variability across observed fieldwork days; the route imagery is not a"
         r" population sample.",
-        r"\item Collection days are the clustering unit, but they contributed very unequal"
-        r" numbers of frames, so the effective count is well below the raw count. The Kish"
-        r" effective number, $(\sum n_c)^2 / \sum n_c^2$, is the one that governs interval"
-        r" coverage. In Mumbai and Navi Mumbai it falls to about six and five, and intervals"
-        r" for those cities should be read as indicative.",
-        r"\item Person-weighted estimates weight each classified sighting equally; image-level means weight each frame equally.",
+        r"\item The Kish effective count, $(\sum n_c)^2 / \sum n_c^2$, measures imbalance "
+        r"in the number of frames with pedestrians ($n_c$) per collection day. "
+        r"Intervals use the observed cluster count and warrant caution with few clusters.",
+        r"\item Person-weighted estimates weight each classified sighting equally; image-level means weight frames with at least one sighting of the relevant mode equally.",
         r"\item Sex ratio is women per 1,000 men. Gender inferred from visible appearance.",
         r"\item ``10+'' is represented by its known minimum, 11; Table~\ref{tab:topcode} reports sensitivity.",
         r"\end{tablenotes}",
@@ -547,9 +546,7 @@ def leave_one_day_out(sub: pd.DataFrame) -> tuple[float, list[tuple[str, float, 
     comparison isolates day composition rather than also dropping frames whose
     timestamp is missing.
 
-    Collection days are the clusters, so removing a day of the week removes whole
-    clusters: the intervals widen as well as shift, and the comparison spends
-    precision rather than only testing composition.
+    A filename-based collection cluster can span multiple calendar dates.
     """
     valid = sub[(sub["total_pedestrians"] > 0) & sub["frame_dayofweek"].notna()]
     total = float(valid["total_pedestrians"].sum())
@@ -683,13 +680,11 @@ def make_tableS2_temporal(df: pd.DataFrame, cities: list[str]) -> None:
         r"\item 95\% CIs use collection-day cluster-robust standard errors.",
         r"\item An interval is unavailable when a subgroup contains only one collection day.",
         r"\item Collection spans roughly 06:00--22:00 IST; the three windows partition it.",
-        r"\item Fieldwork days were not spread evenly over the week, so each city's imagery is "
-        r"dominated by one or two days. Dropping the most-sampled day removes whole collection-day "
-        r"clusters and therefore widens the interval as well as moving the point estimate. Across "
-        r"every single-day exclusion in every city, the largest movement in the person-weighted "
-        rf"share is {100 * max_shift:.1f} percentage points, and every leave-one-day-out "
-        r"estimate lies inside the "
-        r"corresponding full-sample interval.",
+        r"\item Shares refer to pedestrians in dated frames. Weekday, weekend and time "
+        r"windows count all images in the period. Exclusion rows count retained images with "
+        r"pedestrians. Clusters use fieldwork IDs, which may span multiple calendar dates.",
+        r"\item Dropping each day of the week in turn shifts the person-weighted share "
+        rf"by at most {100 * max_shift:.1f} percentage points relative to all dated frames.",
         r"\end{tablenotes}",
         r"\end{threeparttable}",
         r"\end{table}",
