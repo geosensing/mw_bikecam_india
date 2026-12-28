@@ -53,12 +53,9 @@ def effective_clusters(clusters: pd.Series) -> float:
     """Kish effective number of clusters, (sum n_c)^2 / sum n_c^2.
 
     Equals the cluster count when every collection day contributes the same
-    number of frames, and falls well below it when a few days dominate. It is
-    the count that governs whether a cluster-robust interval can be trusted:
-    the degrees of freedom behave like this number, not like the raw count.
-
-    Fieldwork here was not evenly spread, so the two differ materially and only
-    this one should be quoted alongside an interval.
+    number of frames, and falls well below it when a few days dominate.
+    This measures imbalance in frame counts. The reference distribution uses
+    the observed number of clusters, and coverage also depends on their scores.
     """
     sizes = clusters.value_counts().to_numpy(dtype=float)
     if sizes.size == 0:

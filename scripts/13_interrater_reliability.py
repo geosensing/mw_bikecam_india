@@ -2,8 +2,8 @@
 """
 Inter-rater reliability (IRR) for Streetscope annotations.
 
-The analysis dataset (data/{city}/analysis_data.parquet) keeps only the primary
-annotator, so annotator agreement cannot be measured from it. Rather than persist a
+The analysis dataset (data/{city}/analysis_data.parquet) keeps one annotation
+per frame, so annotator agreement cannot be measured from it. Rather than persist a
 separate all-annotations file, this script rebuilds the full multi-annotator frame
 IN MEMORY from the committed Label Studio JSON and measures agreement between the
 primary annotator and reviewers on the images both rated.
@@ -16,8 +16,8 @@ Metrics
     Continuous (women_count, men_count, total_pedestrians, prop_female):
         ICC(2,1) absolute agreement, Pearson r, mean |difference|.
     Binary infrastructure flags (footpath, potholes, ...):
-        Cohen's kappa + percent agreement. Kappa is undefined when either rater's
-        classifications have no variance in the overlap and is shown as "--".
+        Cohen's kappa + percent agreement. Kappa is undefined when both columns
+        contain the same single class.
 
 Outputs
     tabs/tableS4_irr.tex     (pooled across cities; per-city overlap counts in the note)
@@ -167,8 +167,8 @@ def binary_metrics(pairs: pd.DataFrame, col: str) -> dict:
     b = b[ok].astype(bool)
     n = len(a)
     agree = float((a.to_numpy() == b.to_numpy()).mean()) if n else np.nan
-    if n < 2 or a.nunique() < 2 or b.nunique() < 2:
-        kappa = np.nan  # undefined when a rater has a single class (no variance)
+    if not n or (a.nunique() == 1 and agree == 1):
+        kappa = np.nan  # Expected agreement is one for a shared constant rating.
     else:
         kappa = float(cohen_kappa_score(a.astype(int), b.astype(int)))
     return {"n": n, "agree": agree, "kappa": kappa}
@@ -176,6 +176,12 @@ def binary_metrics(pairs: pd.DataFrame, col: str) -> dict:
 
 def _f(x: float, nd: int = 2) -> str:
     return "--" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x:.{nd}f}"
+
+
+def format_mad(col: str, value: float) -> str:
+    if col == "prop_female" and pd.notna(value):
+        return f"{100 * value:.1f} pp"
+    return _f(value)
 
 
 def write_outputs(pooled_cont: dict, pooled_bin: dict, overlap_counts: dict) -> None:
@@ -196,7 +202,7 @@ def write_outputs(pooled_cont: dict, pooled_bin: dict, overlap_counts: dict) -> 
     ]
     for col, label in CONTINUOUS:
         m = pooled_cont[col]
-        mad = f"{100 * m['mad']:.1f} pp" if col == "prop_female" else _f(m["mad"])
+        mad = format_mad(col, m["mad"])
         lines.append(f"{label} & {m['n']} & {_f(m['icc'])} & {_f(m['r'])} & {mad} \\\\")
     lines += [
         r"\midrule",
@@ -214,11 +220,11 @@ def write_outputs(pooled_cont: dict, pooled_bin: dict, overlap_counts: dict) -> 
         r"\end{tabular}",
         r"\begin{tablenotes}[flushleft]",
         rf"\item Pooled over {n_overlap} image$\times$reviewer overlaps ({per_city}).",
-        r"\item Agreement between the primary annotator and any other annotator who rated "
-        r"the same image. ICC(2,1) is the two-way random-effects, absolute-agreement "
-        r"single-rater coefficient.",
-        r"\item Kappa is undefined (``--'') when either rater's classifications have "
-        r"no variance in the overlap.",
+        r"\item We compare the primary coder with each reviewer of the same image. "
+        r"ICC(2,1) and Cohen's $\kappa$ describe agreement between these two roles. "
+        r"Reviewer identity varies and an image can contribute more than one pair.",
+        r"\item Kappa is undefined when both columns contain the same single class. "
+        r"If only one column is constant, observed agreement equals chance agreement.",
         r"\end{tablenotes}",
         r"\end{threeparttable}",
         r"\end{table}",
@@ -275,14 +281,14 @@ def main() -> None:
         overlap_counts[city] = len(pairs)
         all_pairs.append(pairs)
         print(
-            f"\n{CITY_LABELS.get(city, city)}  (primary={primary}, {len(pairs)} overlapping images)"
+            f"\n{CITY_LABELS.get(city, city)}  (primary={primary}, {len(pairs)} image-reviewer pairs)"
         )
         if len(pairs) == 0:
             print("  no doubly-annotated images")
             continue
         for col, label in CONTINUOUS:
             m = continuous_metrics(pairs, col)
-            mad = f"{100 * m['mad']:.1f} pp" if col == "prop_female" else _f(m["mad"])
+            mad = format_mad(col, m["mad"])
             print(f"  {label:<18} n={m['n']:<5} ICC={_f(m['icc'])}  r={_f(m['r'])}  mean|Δ|={mad}")
         for col, label in BINARY:
             m = binary_metrics(pairs, col)
@@ -299,7 +305,7 @@ def main() -> None:
     for col, label in CONTINUOUS:
         m = continuous_metrics(pooled, col)
         pooled_cont[col] = m
-        mad = f"{100 * m['mad']:.1f} pp" if col == "prop_female" else _f(m["mad"])
+        mad = format_mad(col, m["mad"])
         print(f"  {label:<18} n={m['n']:<5} ICC={_f(m['icc'])}  r={_f(m['r'])}  mean|Δ|={mad}")
     pooled_bin = {}
     for col, label in BINARY:

@@ -29,7 +29,7 @@ def test_reliability_outputs_share_one_set_of_estimates(load_script, tmp_path, m
     table = (tmp_path / "tableS4_irr.tex").read_text()
     macros = (tmp_path / "irr_macros.tex").read_text()
     assert "Footpath & 4 & 75.0\\% & \\multicolumn{2}{c}{0.61}" in table
-    assert "when either rater's classifications have no variance" in table
+    assert "when both columns contain the same single class" in table
     assert r"\newcommand{\IRRWomenCountICC}{0.81}" in macros
     assert r"\newcommand{\IRROverlaps}{4}" in macros
 
@@ -50,3 +50,18 @@ def test_reliability_matches_malformed_ids_by_image(load_script):
 
     assert primary == "primary"
     assert len(pairs) == 1
+
+
+def test_kappa_with_constant_primary_ratings(load_script):
+    irr = load_script("13_interrater_reliability.py")
+    pairs = pd.DataFrame({"flag_p": [True] * 200, "flag_r": [True] * 165 + [False] * 35})
+    result = irr.binary_metrics(pairs, "flag")
+    assert result["agree"] == 0.825
+    assert result["kappa"] == 0
+    assert pd.isna(irr.binary_metrics(pairs.assign(flag_r=True), "flag")["kappa"])
+
+
+def test_undefined_share_difference(load_script):
+    irr = load_script("13_interrater_reliability.py")
+    assert irr.format_mad("prop_female", float("nan")) == "--"
+    assert irr.format_mad("prop_female", 0.063) == "6.3 pp"
