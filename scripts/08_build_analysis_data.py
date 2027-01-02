@@ -47,7 +47,7 @@ def convert_count(value) -> int | None:
 
     try:
         return int(float(s))
-    except (ValueError, TypeError):
+    except ValueError, TypeError:
         return None
 
 

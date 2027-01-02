@@ -2,7 +2,7 @@
 name = "streetscope"
 version = "0.1.0"
 description = "Measuring gender representation in public spaces from GoPro footage"
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "pandas",
     "numpy",
@@ -32,7 +32,7 @@ validation = ["openai>=2.45.0"]
 package = false                                       # scripts repo, not an installable package
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py314"
 line-length = 100
 # Frozen collection half (already run): excluded from lint to avoid churn on stable code.
 extend-exclude = [
